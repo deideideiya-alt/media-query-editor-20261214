@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>媒资查询 - 海外媒资</title>
+<style>
+:root{
+  --blue:#1677ff; --blue-d:#0958d9; --text:#1f1f1f; --text2:#595959; --text3:#8c8c8c;
+  --border:#e6e8eb; --input:#d9dce1; --bg:#f0f2f5; --sidebar:#0b1e33;
+  --purple:#722ed1; --green:#52c41a; --red:#ff4d4f; --orange:#fa8c16;
+  --cyan:#13c2c2; --lightblue:#40a9ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;font-size:13px;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#c9ced6;border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- 左侧导航 ---------- */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:180px;background:var(--sidebar);color:#c3cede;overflow-y:auto;z-index:10}
+.logo{height:56px;display:flex;align-items:center;gap:9px;padding:0 15px;color:#fff;font-weight:600;font-size:15px;border-bottom:1px solid rgba(255,255,255,.07);letter-spacing:.5px}
+.logo svg{flex:none}
+.nav{padding:8px 0 24px}
+.nav-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 14px;font-size:12.5px;cursor:pointer;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,.06)}
+.nav-item .ic{opacity:.75;flex:none}
+.nav-item .arrow{font-size:10px;opacity:.6}
+.nav-item.active{background:var(--blue);color:#fff}
+.nav-sub .nav-item{padding-left:36px;font-size:12px}
+.nav-sub .nav-item.active{background:var(--blue);color:#fff}
+
+/* ---------- 主区域 ---------- */
+.main{margin-left:180px;min-height:100vh}
+.topbar{height:56px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--border)}
+.crumb{font-size:12.5px;color:var(--text3)}
+.crumb b{color:var(--text2);font-weight:400}
+.top-right{display:flex;align-items:center;gap:16px;color:var(--text2);font-size:12.5px}
+.top-right svg{color:#68758a}
+.content{padding:14px 18px 40px}
+.card{background:#fff;border:1px solid var(--border);border-radius:4px;margin-bottom:14px}
+
+/* ---------- 查询区 ---------- */
+.filter-card{padding:16px 18px 15px}
+.filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 16px}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld>label{font-size:12px;color:var(--text2)}
+.ipt,.sel{height:32px;width:100%;border:1px solid var(--input);border-radius:4px;background:#fff;padding:0 10px;font-size:12.5px;color:var(--text);outline:none}
+.ipt::placeholder{color:#bfbfbf}
+.ipt:focus,.sel:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(22,119,255,.1)}
+.sel{appearance:none;-webkit-appearance:none;padding-right:24px;background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+.sel.ph{color:#bfbfbf}
+.chip-ipt{display:flex;align-items:center;gap:4px}
+.chip{background:#f5f5f5;border:1px solid #e6e6e6;border-radius:3px;padding:2px 6px;font-size:11.5px;color:#444;white-space:nowrap}
+.chip .x{color:#999;margin-left:4px;cursor:pointer}
+.filter-btns{display:flex;gap:8px;margin-top:16px}
+.btn{height:30px;padding:0 15px;border-radius:4px;border:1px solid var(--input);background:#fff;color:var(--text2);font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn-p{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-p:hover{background:var(--blue-d);border-color:var(--blue-d);color:#fff}
+
+/* ---------- 表格区 ---------- */
+.table-card{padding:0 0 2px;overflow:hidden}
+.tools{display:flex;align-items:center;gap:8px;padding:12px 14px;flex-wrap:wrap}
+.tools .sel{width:170px}
+.tools .sep{width:1px;height:18px;background:var(--border);margin:0 2px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:1020px}
+thead th{background:#fafbfc;color:#595959;font-weight:500;text-align:left;padding:10px 12px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);white-space:nowrap}
+tbody td{padding:11px 12px;border-bottom:1px solid #f0f0f0;color:#333;white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafcff}
+tbody td.muted{color:#666}
+tbody td.green{color:var(--green)}
+.lnk{color:var(--blue);cursor:pointer;margin-right:12px}
+.lnk:hover{text-decoration:underline}
+.cat-tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:11px;line-height:18px}
+.cat-live{background:#fff7e6;color:#d46b08;border:1px solid #ffd591}
+.cat-movies{background:#f0f5ff;color:#2f54eb;border:1px solid #adc6ff}
+.cat-series{background:#f6ffed;color:#389e0d;border:1px solid #b7eb8f}
+
+/* ---------- 详情抽屉 ---------- */
+.mask{position:fixed;inset:0;background:rgba(15,25,40,.38);z-index:40;display:none}
+.drawer{position:fixed;left:30px;right:0;top:0;bottom:0;background:#f5f6f8;z-index:41;overflow-y:auto;display:none;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
+.drawer.show{display:block}
+.mask.show{display:block}
+.dw-head{position:sticky;top:0;height:50px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 22px;z-index:6}
+.dw-head h2{font-size:15px;font-weight:600;margin:0}
+.close-x{width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#8c8c8c;font-size:22px;line-height:1;border-radius:4px}
+.close-x:hover{background:#f5f5f5;color:#333}
+.dw-body{padding:16px 20px 60px}
+.dw-idcard{background:#fff;border:1px solid var(--border);border-radius:4px;padding:13px 16px;font-size:13px;margin-bottom:14px}
+.dw-idcard b{font-weight:400;color:#333}
+.panel{background:#fff;border:1px solid var(--border);border-radius:4px;margin-bottom:14px;overflow:hidden}
+.panel-hd{min-height:48px;padding:9px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel-hd h3{font-size:14px;font-weight:600;margin:0}
+.panel-hd .acts{display:flex;gap:8px}
+.form-grid{display:grid;grid-template-columns:124px minmax(0,580px);column-gap:14px;row-gap:13px;justify-content:center;padding:20px 16px 26px}
+.fl{text-align:right;font-size:12.5px;color:#3d3d3d;line-height:32px;white-space:nowrap}
+.fl .req{color:var(--red);margin-right:3px}
+.fc{min-width:0;font-size:12.5px}
+.ctrl{width:100%;height:32px;border:1px solid var(--input);border-radius:4px;background:#fff;padding:0 10px;color:var(--text);outline:none}
+.ctrl::placeholder{color:#bfbfbf}
+.ctrl:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(22,119,255,.1)}
+.ctrl:disabled{background:#f7f7f7;color:#8c8c8c;cursor:default;border-color:#e6e6e6}
+.ctrl.green{color:var(--green)}
+.ctrl.purple{color:var(--purple)}
+.ctrl.gray{background:#f7f7f7;color:#8c8c8c}
+.sel-wrap{position:relative}
+.sel-wrap::after{content:"";position:absolute;right:11px;top:13px;width:7px;height:7px;border-right:1.4px solid #999;border-bottom:1.4px solid #999;transform:rotate(45deg);pointer-events:none}
+.sel-wrap .ctrl{appearance:none;-webkit-appearance:none;padding-right:26px}
+.tagbox{min-height:32px;border:1px solid var(--input);border-radius:4px;background:#fff;padding:4px 9px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;position:relative}
+.tagbox::after{content:"";position:absolute;right:11px;top:14px;width:7px;height:7px;border-right:1.4px solid #999;border-bottom:1.4px solid #999;transform:rotate(45deg);pointer-events:none}
+.tagbox.plain::after{display:none}
+.tagbox.mini{min-height:36px}
+.tag{background:#f5f5f5;border:1px solid #e8e8e8;border-radius:3px;padding:1px 6px;font-size:11.5px;color:#444;display:inline-flex;align-items:center;gap:5px;line-height:19px}
+.tag .x{color:#aaa;cursor:pointer;font-size:13px}
+.tag.blue{background:#e6f4ff;border-color:#91caff;color:#0958d9}
+.tarea{width:100%;min-height:62px;border:1px solid var(--input);border-radius:4px;background:#fff;padding:7px 10px;color:var(--text);resize:vertical;outline:none;line-height:1.6}
+.tarea::placeholder{color:#bfbfbf}
+.tarea:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(22,119,255,.1)}
+.inline{display:flex;align-items:center;gap:8px}
+.inline .ctrl{flex:1}
+.mini-btn{height:28px;padding:0 10px;border:1px solid var(--input);border-radius:4px;background:#fff;font-size:12px;color:var(--text2);cursor:pointer;white-space:nowrap}
+.mini-btn:hover{border-color:var(--blue);color:var(--blue)}
+.dashed-btn{width:100%;height:34px;border:1px dashed var(--input);border-radius:4px;background:#fff;color:var(--blue);font-size:12px;cursor:pointer;margin-top:4px}
+.dashed-btn:hover{background:#f7fbff}
+.aud-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.aud-row .aud-land{width:170px;flex:none}
+.aud-row .aud-tag{flex:1;min-width:0}
+.aud-row .del{width:24px;height:24px;border:1px solid #ffccc7;border-radius:50%;background:#fff;color:var(--red);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.aud-row .sel-wrap{flex:1;min-width:0}
+.aud-row .aud-tag .sel-wrap{width:100%}
+.sub-row{display:grid;grid-template-columns:118px 1fr 96px 26px;gap:6px;align-items:center;margin-bottom:8px}
+.sub-row .mini-btn{padding:0 6px;font-size:11px}
+.sub-row .del{border:none;background:none;color:var(--red);cursor:pointer;font-size:16px}
+.add-sub{margin-top:2px}
+.app-line{display:flex;align-items:center;gap:8px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #f0f0f0}
+.app-line label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;cursor:pointer}
+.app-grid{display:flex;flex-wrap:wrap;gap:9px 22px}
+.app-grid label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--blue);width:14px;height:14px;cursor:pointer}
+.or-line{text-align:center;color:#8c8c8c;font-size:12px;margin:8px 0}
+.unit-wrap{position:relative}
+.unit-wrap .unit{position:absolute;right:10px;top:7px;color:#8c8c8c;font-size:12px;pointer-events:none}
+.unit-wrap .ctrl{padding-right:24px}
+.unit-wrap .ctrl.invalid{border-color:var(--red);box-shadow:0 0 0 2px rgba(255,77,79,.12)}
+.err-tip{color:var(--red);font-size:11px;line-height:17px;display:none;margin-top:2px}
+
+/* ---------- 详情页 ---------- */
+.detail-page{position:fixed;left:30px;right:0;top:0;bottom:0;background:#f5f6f8;z-index:42;overflow-y:auto;display:none;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
+.detail-page.show{display:block}
+.dp-head{position:sticky;top:0;height:44px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:6;font-size:14px;font-weight:600}
+.dp-crumb{padding:14px 16px 0;font-size:12px;color:var(--text3)}
+.dp-wrap{padding:12px 16px 8px}
+.dp-foot{position:sticky;bottom:0;height:52px;background:#fff;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;padding:0 16px;z-index:6}
+.dpanel{background:#fff;border:1px solid var(--border);border-radius:4px;margin-bottom:14px;overflow:hidden}
+.dpanel-hd{height:36px;background:linear-gradient(90deg,#4b62d4 0%,#8a4fd6 60%,#a24fd8 100%);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 13px;font-size:13px;font-weight:600}
+.dpanel-hd .cp{opacity:.85;cursor:pointer;display:inline-flex}
+.dpanel-bd{padding:14px 16px}
+.dv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 20px;font-size:12px;line-height:1.7}
+.dv{display:flex;gap:5px;align-items:flex-start;min-width:0}
+.dv .k{color:#8c8c8c;flex:none;white-space:nowrap}
+.dv .v{color:#333;word-break:break-all;min-width:0}
+.dv .v.blue{color:var(--blue);cursor:pointer}
+.dv .v.clip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
+.dv .cp{color:var(--blue);margin-left:5px;cursor:pointer;display:inline-flex;vertical-align:middle}
+.dv-links{color:var(--blue);cursor:pointer}
+@media(max-width:1100px){.dv-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- 媒资标签树 ---------- */
+.tag-tree{padding:12px 18px 18px;font-size:12.5px}
+.tree-row{display:flex;align-items:center;gap:6px;min-height:26px;color:#3d3d3d}
+.tree-row .branch{width:16px;text-align:center;color:#b0b0b0;font-size:13px;flex:none}
+.tree-row .folder{color:#e0a800;font-size:14px;flex:none}
+.tree-row .doc{color:#a8b4c4;font-size:13px;flex:none}
+.tree-row .en{color:#a0a0a0}
+.en-badge{background:#f6ffed;color:#389e0d;border:1px solid #b7eb8f;border-radius:2px;padding:0 4px;font-size:10px;line-height:16px}
+.empty-box{text-align:center;padding:26px 0;color:#b5b5b5;font-size:12px}
+.empty-box svg{display:block;margin:0 auto 8px;opacity:.65}
+
+/* ---------- 海报 / 剧照 / Logo ---------- */
+.panel-body{padding:16px 18px 20px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:var(--text2);margin-bottom:16px}
+.legend span{white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:-1px}
+.legend-label{color:#8c8c8c;margin-right:2px}
+.up-line{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.sub-title{font-size:13px;font-weight:500;margin:18px 0 10px}
+.ratio{color:var(--red);font-size:12px}
+.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:11px}
+.asset{border:1px solid var(--border);border-radius:6px;padding:9px;display:flex;gap:9px;min-height:84px;position:relative}
+.thumb{width:100px;height:62px;border-radius:4px;flex:none;position:relative;overflow:hidden;background:#eee}
+.thumb .del{position:absolute;right:-5px;top:-5px;width:17px;height:17px;border-radius:50%;background:#fff;color:#999;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;z-index:2}
+.thumb .lbl{position:absolute;left:0;right:0;bottom:0;text-align:center;color:#fff;font-size:8px;font-weight:700;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.5);padding-bottom:3px}
+.asset-info{flex:1;min-width:0;font-size:11px;line-height:1.75;color:#333}
+.asset-info .k{color:#8c8c8c;display:inline-block;width:26px}
+.asset-info .warn{color:var(--orange)}
+.scene-link{color:var(--blue);font-size:11px;cursor:pointer;display:inline-block;margin-top:3px}
+.dots{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
+.dots .dot{width:8px;height:8px;margin:0}
+.empty-asset{text-align:center;color:#b5b5b5;font-size:12px;padding:22px 0 8px}
+.empty-asset svg{display:block;margin:0 auto 7px;opacity:.6}
+.scene-menu{position:fixed;z-index:80;background:#fff;border:1px solid var(--border);border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.14);padding:7px 9px;display:none;min-width:132px}
+.scene-menu label{display:flex;align-items:center;gap:6px;font-size:12px;padding:4px 2px;cursor:pointer;white-space:nowrap}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%) translateY(-12px);background:#fff;border:1px solid var(--border);border-radius:5px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:10px 18px;font-size:13px;color:#333;z-index:90;opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:1100px){.filter-grid{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:110px minmax(0,1fr)}.drawer{left:0}}
+</style>
+</head>
+<body>
+
+<!-- 侧边栏 -->
+<aside class="sidebar">
+  <div class="logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M2 18L8 6l4 8 3-5 7 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    海外媒资
+  </div>
+  <nav class="nav">
+    <div class="nav-item"><span class="ic">◫</span><span>Dashboard</span></div>
+    <div class="nav-item"><span class="ic">☆</span><span>推荐管理</span><span class="arrow">▾</span></div>
+    <div class="nav-item"><span class="ic">▤</span><span>媒资管理</span><span class="arrow">▴</span></div>
+    <div class="nav-sub">
+      <div class="nav-item"><span>◈</span><span>媒质库</span></div>
+      <div class="nav-item"><span>▧</span><span>媒资库</span></div>
+      <div class="nav-item active"><span>⌕</span><span>媒资查询</span></div>
+      <div class="nav-item"><span>▦</span><span>字典管理</span></div>
+      <div class="nav-item"><span>▣</span><span>制播管理</span></div>
+      <div class="nav-item"><span>◫</span><span>本地化管理</span></div>
+    </div>
+    <div class="nav-item"><span class="ic">⌗</span><span>标签管理</span><span class="arrow">▾</span></div>
+    <div class="nav-item"><span class="ic">◎</span><span>算法推荐管理</span><span class="arrow">▾</span></div>
+    <div class="nav-item"><span class="ic">▥</span><span>数据管理</span><span class="arrow">▾</span></div>
+    <div class="nav-item"><span class="ic">≡</span><span>Feed管理</span><span class="arrow">▾</span></div>
+    <div class="nav-item"><span class="ic">⌕</span><span>搜索管理</span></div>
+  </nav>
+</aside>
+
+<!-- 主内容 -->
+<main class="main">
+  <div class="topbar">
+    <div class="crumb">首页 / <b>媒资管理</b> / 媒资查询</div>
+    <div class="top-right">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <span>郭攀利</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- 查询条件 -->
+    <section class="card filter-card">
+      <div class="filter-grid">
+        <div class="fld"><label>媒资ID</label><input class="ipt" placeholder="请输入MediaID，最多20条"></div>
+        <div class="fld"><label>内容商</label><div class="chip-ipt"><div class="sel-wrap" style="flex:1;position:relative"><div class="tagbox plain" style="padding-right:26px"><span class="tag">A2 Filmes<span class="x">×</span></span></div></div></div></div>
+        <div class="fld"><label>可用国家</label><select class="sel ph"><option>请选择覆盖国家</option></select></div>
+        <div class="fld"><label>媒资标题</label><select class="sel ph"><option>请选择</option></select></div>
+        <div class="fld"><label>播放形式</label><select class="sel ph"><option>请选择</option></select></div>
+        <div class="fld"><label>媒资状态</label><select class="sel ph"><option>请选择</option></select></div>
+        <div class="fld"><label>部署状态</label><select class="sel ph"><option>请选择</option></select></div>
+        <div class="fld"><label>分类</label><select class="sel ph" id="filterCat"><option>请选择</option><option>Live</option><option>Movies</option><option>TV Series</option></select></div>
+        <div class="fld"><label>类型</label><input class="ipt" placeholder="请选择类型"></div>
+        <div class="fld"><label>语言</label><select class="sel ph"><option>请选择</option></select></div>
+        <div class="fld"><label>字幕语言</label><select class="sel ph"><option>请选择</option></select></div>
+        <div class="fld"><label>媒资层级</label><select class="sel ph"><option>请选择媒资层级</option></select></div>
+        <div class="fld"><label>是否DRM</label><select class="sel ph"><option>请选择</option></select></div>
+        <div class="fld"><label>是否打标 ⓘ</label><select class="sel ph"><option>请选择</option></select></div>
+      </div>
+      <div class="filter-btns">
+        <button class="btn btn-p" onclick="toast('查询成功，共 6 条媒资')">查询</button>
+        <button class="btn" onclick="toast('已重置筛选条件')">重置</button>
+      </div>
+    </section>
+
+    <!-- 列表 -->
+    <section class="card table-card">
+      <div class="tools">
+        <button class="btn" onclick="toast('已下载当前列表')">下载</button>
+        <button class="btn" onclick="toast('条件下载')">条件下载</button>
+        <button class="btn" onclick="toast('导出中...')">导出</button>
+        <select class="sel ph"><option>选择本地化语言</option></select>
+        <button class="btn btn-p">创建本地化语言</button>
+        <button class="btn btn-p">批量导入 ▾</button>
+        <button class="btn" style="color:#bfbfbf;border-color:#e6e6e6">一键下线</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th style="width:36px"><input type="checkbox"></th>
+            <th>媒资ID</th><th>内容商</th><th>可用国家</th><th>媒资标题</th><th>分类</th>
+            <th>播放形式</th><th>媒资状态</th><th>部署状态</th><th>操作</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- 详情抽屉 -->
+<div class="mask" id="mask" onclick="closeDetail()"></div>
+<div class="drawer" id="drawer">
+  <div class="dw-head"><h2 id="dwTitle">编辑媒资库媒资</h2><div class="close-x" onclick="closeDetail()">×</div></div>
+  <div class="dw-body" id="dwBody"></div>
+</div>
+<div class="detail-page" id="detailPage">
+  <div class="dp-head"><span>媒资详情</span><div class="close-x" onclick="closeDetail()">×</div></div>
+  <div class="dp-crumb">首页 / 媒资管理 / 媒资查询</div>
+  <div class="dp-wrap" id="dpBody"></div>
+  <div class="dp-foot"><button class="btn" onclick="closeDetail()">关 闭</button></div>
+</div>
+<div class="scene-menu" id="sceneMenu"></div>
+<div class="toast" id="toast">保存成功</div>
+
+<script>
+/* ============ 工具 ============ */
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const uniq = a => [...new Set(a)];
+
+function selHtml(val, opts, cls, disabled){
+  const list = uniq([...(val ? [val] : []), ...(opts || [])]);
+  return '<div class="sel-wrap"><select class="ctrl '+(cls||'')+'" '+(disabled?'disabled':'')+'>'+
+    list.map(o => '<option '+(o===val?'selected':'')+'>'+esc(o)+'</option>').join('')+'</select></div>';
+}
+function phSel(text, disabled){
+  return '<div class="sel-wrap"><select class="ctrl ph" '+(disabled?'disabled':'')+'><option>'+esc(text)+'</option></select></div>';
+}
+function tagsHtml(arr, plain){
+  return '<div class="tagbox '+(plain?'plain':'')+'">'+(arr||[]).map(t=>
+    '<span class="tag">'+esc(t)+(plain?'':'<span class="x">×</span>')+'</span>').join('')+'</div>';
+}
+function f(label, html, req){ return '<div class="fl">'+(req?'<span class="req">*</span>':'')+esc(label)+'</div><div class="fc">'+html+'</div>'; }
+function toast(msg){
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(window._tt); window._tt = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+/* ============ 场景/来源图例 ============ */
+const SCENES = {
+  poster: [['默认海报','#722ed1'],['标题海报','#1890ff'],['上焦海报','#52c41a'],['离焦海报','#ff4d4f'],['落焦放大海报','#faad14']],
+  still:  [['默认剧照','#722ed1']],
+  logo:   [['默认Logo','#722ed1']]
+};
+const SOURCES = [['图片爬虫','#fa8c16'],['画质增强','#ff4d4f'],['视频截帧','#40a9ff'],['机器制图','#13c2c2']];
+function legend(kind){
+  return '<div class="legend"><span class="legend-label">使用场景：</span>'+SCENES[kind].map(s=>'<span><i class="dot" style="background:'+s[1]+'"></i>'+s[0]+'</span>').join('')+
+    '</div><div class="legend"><span class="legend-label">图片来源：</span>'+SOURCES.map(s=>'<span><i class="dot" style="background:'+s[1]+'"></i>'+s[0]+'</span>').join('')+'</div>';
+}
+const ART = {
+  film:'linear-gradient(135deg,#f79c4c,#d4472b 55%,#7b1c1c)',
+  filmLight:'linear-gradient(140deg,#f7e3d0,#e9c7ad)',
+  filmDark:'linear-gradient(135deg,#2b1a17,#b45309 70%,#f59e0b)',
+  filmPurple:'linear-gradient(160deg,#efe9f7,#c7b3e6 60%,#8e6fc0)',
+  champion:'linear-gradient(135deg,#7db9c9,#3f7fa8 45%,#e8a33d 75%,#a33d2a)',
+  metal:'linear-gradient(135deg,#3d4a35,#8b7a3e 55%,#d9a441)'
+};
+const ART_LABEL = {film:'FILM+TV',filmLight:'FILM+TV',filmDark:'FILM+TV',filmPurple:'FILM+TV',champion:'CORAZON',metal:'METAL HURLANT'};
+
+/* ============ 三类媒资数据 ============ */
+const DB = {
+  'Live': {
+    id:'6a8d379621bcc058c41cebb6', category:'Live', title:'Film Plus Emotion TV', alias:'', imdbId:'', year:'',
+    genres:['Movies'], customTags:['Drama, Romance, Asian Drama, Inspirational'], humanTags:[],
+    language:'葡萄牙语(巴西) / Portuguese (Brazil)', audio:['葡萄牙语(巴西) / Portuguese (Brazil)'],
+    production:'', available:['巴西 / Brazil'], recommend:'',
+    audience:[['巴西 / Brazil','巴西 - Movies & TV - null']], banned:'', clarity:'',
+    summary:'Canal dedicado as historias emocionantes, reunindo dramas, romances,filmes inspiradores e os melhores doramas asiáticos, disponível 24 horas por dia.',
+    rating:'', director:[], actors:[], duration:'', payType:'', total:'', updated:'',
+    status:'上线', cStart:'2026-08-27', cEnd:'2099-12-31', deploy:'', subs:[],
+    play:'https://a2films-tclrestream.b-cdn.net/a2_films/FILM_EMOTION/index.m3u8',
+    overlay:'https://ssai2-ads.api.leini...', level:'季', innerAge:'15 (青少年)', entryAge:'12+ 【13+ (青少年)】',
+    ssai:'https://tv.springserve.com/rt/179069?content_custom_1_param=6a8d379621bcc0...',
+    partners:['A2 Filmes'], tclSsai:'是', headTime:'15', tailTime:'30', adPoint:false, kids:'否', audit:'已审核',
+    posters:{h:[
+      {size:'91.82KB',dim:'1280x720',ratio:'16:9',ok:true,scenes:['默认海报'],art:'film'},
+      {size:'13.73KB',dim:'618x348',ratio:'(非标)103:58',ok:false,scenes:[],art:'filmLight'},
+      {size:'337.27KB',dim:'1000x560',ratio:'(非标)25:14',ok:false,scenes:[],art:'film'},
+      {size:'82.67KB',dim:'500x280',ratio:'(非标)25:14',ok:false,scenes:['默认海报','上焦海报'],art:'filmDark'},
+      {size:'3.37KB',dim:'412x232',ratio:'(非标)103:58',ok:false,scenes:['离焦海报'],art:'filmLight'}
+    ],v:[{size:'12.52KB',dim:'800x1200',ratio:'2:3',ok:true,scenes:['默认海报'],art:'filmPurple'}],s:[]},
+    stills:[], logo:true, tagTree:null
+  },
+  'Movies': {
+    id:'69b13e5813ec703761fa50d3', category:'Movies', title:'Corazón de Campeón', alias:'', imdbId:'', year:'2023',
+    genres:['Adventure','Drama','Family'], customTags:[], humanTags:[],
+    language:'西班牙语 / Spanish', audio:['西班牙语 / Spanish'], production:'',
+    available:['古巴 / Cuba','安提瓜和巴布达 / Antigua and Barbuda','巴西 / Brazil','圣文森特和格林纳丁斯 / Saint Vincent and the Grenadines','英属维尔京群岛 / British Virgin Islands','牙买加 / Jamaica','蒙特塞拉特 / Montserrat','伯利兹 / Belize','特立尼达和多巴哥 / Trinidad and Tobago','萨尔瓦多 / El Salvador','圣基茨和尼维斯 / Saint Kitts and nevis','墨西哥 / Mexico','巴巴多斯 / Barbados','瓜德罗普 / Guadeloupe','安圭拉 / Anguilla','格林纳达 / Grenada','智利 / Chile','百慕大 / Bermuda','特克斯和科科斯群岛 / Turks and Caicos Islands','开曼群岛 / Cayman Islands','委内瑞拉 / Venezuela','多米尼克 / Dominica','阿根廷 / Argentina','秘鲁 / Peru','荷属安的列斯 / Netherlands Antilles','哥伦比亚 / Colombia','圣巴泰勒米岛 / Saint Barthélemy','巴拿马 / Panama','马提尼克 / Martinique','阿鲁巴 / Aruba','危地马拉 / Guatemala','圭亚那 / Guyana','海地 / Haiti','尼加拉瓜 / Nicaragua','洪都拉斯 / Honduras','圣卢西亚 / Saint Lucia','马尔维纳斯群岛(福克兰群岛) / Malvinas Islands (Falkland Islands)','苏里南 / Suriname','乌拉圭 / Uruguay','哥斯达黎加 / Costa Rica','巴拉圭 / Paraguay','巴哈马 / Bahamas','厄瓜多尔 / Ecuador'],
+    recommend:'', audience:[], banned:'', clarity:'',
+    summary:'Una niña de 14 años que se enfrenta al divorcio de sus padres, una nueva escuela y los típicos dolores de crecimiento de la adolescencia encuentra propósito y orgullo en un caballo perdido que cuida y entrena para una competencia estatal.',
+    rating:'5.5', director:['Brad Keller'],
+    actors:['Major Dodge Jr.','Edward Furlong','Casper Van Dien','Carson Cunningham','Morgan Harrington...','YaYa Gosselin'],
+    duration:'5186', payType:'广告付费', total:'', updated:'',
+    status:'上线', cStart:'2026-12-14', cEnd:'2099-12-31', deploy:'',
+    subs:[['Filipino','https://hwmedia-o-res.leini...'],['Español','https://hwmedia-o-res.leini...']],
+    play:'https://vz-5b088fab-d61.b-cdn.net/cbc3014a-ed3e-460d-9bc3-35bee1c02a12/pl',
+    overlay:'', level:'季', innerAge:'10 (儿童)', entryAge:'10 【7+ (儿童)】', ssai:'',
+    partners:['A2 Filmes'], tclSsai:'', headTime:'12', tailTime:'25', adPoint:true, kids:'否', audit:'已审核',
+    posters:{h:[{size:'284.28KB',dim:'1280x720',ratio:'16:9',ok:true,scenes:['默认海报'],art:'champion'}],
+      v:[{size:'899.31KB',dim:'1400x2100',ratio:'2:3',ok:true,scenes:['默认海报'],art:'champion'}],s:[]},
+    stills:[], logo:false,
+    tagTree:[
+      {t:'类型 / Genre',k:'folder',ch:[
+        {t:'类型 / Genre Type',k:'folder',ch:[{t:'剧情  / Drama',k:'leaf',en:true}]},
+        {t:'子类型 / Subgenre',k:'folder',ch:[{t:'家庭剧情  / Family Drama',k:'leaf',en:true},{t:'体育剧情  / Sports Drama',k:'leaf',en:true}]},
+        {t:'题材与主题 / Theme & Subject',k:'folder',ch:[
+          {t:'情节主题 / Topic',k:'folder',ch:[{t:'成长  / Coming-of-Age',k:'leaf',en:true},{t:'救赎  / Redemption',k:'leaf',en:true}]},
+          {t:'元素/母题 / Element',k:'folder',ch:[]}
+        ]}
+      ]}
+    ]
+  },
+  'TV Series': {
+    id:'68a3f0f54a6c7b5e12de579d', category:'TV Series', title:'Metal Hurlant Chronicles Temporada 2', alias:'', imdbId:'tt1629348', year:'2014',
+    genres:['Sci-Fi','Action'], customTags:[], humanTags:[],
+    language:'西班牙语 / Spanish', audio:['西班牙语 / Spanish'], production:'',
+    available:['智利 / Chile','哥斯达黎加 / Costa Rica','危地马拉 / Guatemala','阿根廷 / Argentina','萨尔瓦多 / El Salvador','委内瑞拉 / Venezuela','洪都拉斯 / Honduras','秘鲁 / Peru'],
+    recommend:'', audience:[], banned:'', clarity:'',
+    summary:'An anthology series in which each episode is a story set in a different world, with the stories linked by an asteroid called Metal Hurlant, which is passing close to the planet that is the focus of the current episode.',
+    rating:'5.7', director:['Guillaume Lubrano'], actors:['Scott Adkins','Dominique Pinon','Karl E Landler'],
+    duration:'1585', payType:'广告付费', total:'6', updated:'',
+    status:'上线', cStart:'2026-12-14', cEnd:'2099-12-31', deploy:'', subs:[],
+    play:'https://vz-5b088fab-d61.b-cdn.net/38ca5c16-a647-4532-adad-86ae024b2828/pl',
+    overlay:'', level:'季', innerAge:'14 (青少年)', entryAge:'14 【13+ (青少年)】', ssai:'',
+    partners:['A2 Filmes'], tclSsai:'', headTime:'10', tailTime:'20', adPoint:true, kids:'否', audit:'已审核',
+    posters:{h:[
+      {size:'289.86KB',dim:'1280x720',ratio:'16:9',ok:true,scenes:['默认海报'],art:'metal'},
+      {size:'289.86KB',dim:'1280x720',ratio:'16:9',ok:true,scenes:['默认海报','标题海报'],art:'metal'}
+    ],v:[
+      {size:'585.29KB',dim:'1400x2100',ratio:'2:3',ok:true,scenes:['默认海报'],art:'metal'},
+      {size:'585.29KB',dim:'1400x2100',ratio:'2:3',ok:true,scenes:['默认海报','标题海报'],art:'metal'}
+    ],s:[]},
+    stills:[{size:'207.49KB',dim:'1200x675',ratio:'16:9',ok:true,scenes:['默认剧照'],art:'metal'}],
+    logo:false, tagTree:null
+  }
+};
+
+/* ============ 详情页专有数据 ============ */
+const DETAIL_EXTRA = {
+  'Live':{
+    storeTime:'2026-08-25 14:35:02', resourceTime:'2026-09-02 16:14:54', lastUpdate:'2026-12-04 00:56:25', manualUpdate:'',
+    adPlay:'https://a2films-tclrestream.b-cdn.net/a2...',
+    deployStatus:'已部署 (MovieArkLauncher-巴西-已部署、Tcl-chan...)', deployCountry:'巴西',
+    gradeSource:'人审同步', series:'',
+    audit:{status:'已审核',suggest:'限制分发',reason:'暴恐-恐怖组织-恐怖组织场景、色情-性行为-非...',result:'敏感',tags:'中度暴力血腥、轻度色情低俗',note:'中度暴力血腥、性暗示/诱惑、女上露肩、男女亲密行为'},
+    local:{sub:'无',title:'挪威语 (Norwegian)',poster:'挪威语 (Norwegian)',desc:'挪威语 (Norwegian)'}
+  },
+  'Movies':{
+    storeTime:'2026-03-11 18:05:12', resourceTime:'2026-09-02 16:14:54', lastUpdate:'2026-06-26 18:43:26', manualUpdate:'',
+    adPlay:'https://vz-5b088fab-d61.b-cdn.net/cbc3014a-...',
+    deployStatus:'已部署 (MovieArkLauncher-阿根廷-已部署、Movie...)', deployCountry:'阿根廷、玻利维亚、智利、哥伦比亚、哥斯达黎加...',
+    gradeSource:'', series:'',
+    stills:[
+      {size:'427.00KB',dim:'1920x1080',ratio:'16:9',ok:true,scenes:['视频截帧'],art:'champion'},
+      {size:'410.02KB',dim:'1920x1080',ratio:'16:9',ok:true,scenes:['视频截帧'],art:'champion'},
+      {size:'418.06KB',dim:'1920x1080',ratio:'16:9',ok:true,scenes:['视频截帧','默认剧照'],art:'champion'}
+    ],
+    audit:{status:'已审核',suggest:'全球可分发',reason:'色情-动物色情-其他动物露点、色情-动物色情-...',result:'安全',tags:'安全',note:'安全'},
+    local:{sub:'菲律宾语 (Filipino)、西班牙语 (Spanish)',title:'菲律宾语 (Filipino)',poster:'菲律宾语 (Filipino)',desc:'菲律宾语 (Filipino)'}
+  },
+  'TV Series':{
+    storeTime:'2025-08-19 11:35:17', resourceTime:'2026-09-02 16:14:54', lastUpdate:'2026-03-03 15:15:41', manualUpdate:'',
+    adPlay:'', deployStatus:'待部署', deployCountry:'-', gradeSource:'', series:'Metal Hurlant Chronicles',
+    audit:{status:'已审核',suggest:'限制分发',reason:'色情-特写-女性胸部特写、暴恐-暴恐场景-重度...',result:'敏感',tags:'中度色情低俗、轻度暴力血腥',note:'女上露点、轻度暴力血腥、男女非露点性行为'},
+    local:{sub:'无',title:'无',poster:'无',desc:'无'}
+  }
+};
+
+const ROWS = [
+  ['VideoId:6a8d379621bcc058c41cebb6','A2 Filmes','巴西','Film Plus Emotion TV','Live'],
+  ['VideoId:69b13e5813ec703761fa50d3','A2 Filmes','古巴 / 巴西 等 44 国','Corazón de Campeón','Movies'],
+  ['VideoId:68a3f0f54a6c7b5e12de579d','A2 Filmes','智利 / 阿根廷 等 8 国','Metal Hurlant Chronicles Temporada 2','TV Series'],
+  ['VideoId:6a8d379621bcc058c41cebb4','A2 Filmes','巴西','Film Plus Family TV','Live'],
+  ['VideoId:6a8d379621bcc058c41cebb2','A2 Filmes','巴西','Film Plus Action TV','Live'],
+  ['VideoId:6a8d379621bcc058c41cebe0','A2 Filmes','巴西','Film Plus TV','Live']
+];
+function renderRows(){
+  document.getElementById('tbody').innerHTML = ROWS.map(r=>{
+    const cls = r[4]==='Live'?'cat-live':r[4]==='Movies'?'cat-movies':'cat-series';
+    return '<tr><td><input type="checkbox"></td><td class="muted">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td>'+
+      '<td><span class="cat-tag '+cls+'">'+esc(r[4])+'</span></td><td>URL</td><td class="green">上线</td><td>已部署</td>'+
+      '<td><span class="lnk" onclick="openDetailPage(\''+r[4]+'\')">详情</span><span class="lnk" onclick="openDetail(\''+r[4]+'\')">编辑</span></td></tr>';
+  }).join('');
+}
+renderRows();
+// hash 直达：#live / #movies / #series 打开编辑；#detail-* 打开详情；附加 @数值 定位滚动
+(function(){
+  const raw=(location.hash||"").toLowerCase();
+  const isD=raw.indexOf("#detail-")===0;
+  const core=isD?raw.slice(8):raw.slice(1);
+  const m=core.match(/^(live|movies|series)(?:@(\d+))?$/);
+  if(!m) return;
+  const cat={"live":"Live","movies":"Movies","series":"TV Series"}[m[1]];
+  setTimeout(()=>{
+    if(isD) openDetailPage(cat); else openDetail(cat);
+    if(m[2]) document.getElementById(isD?'detailPage':'drawer').scrollTop=+m[2];
+  },60);
+})();
+
+/* ============ 抽屉渲染 ============ */
+let CUR = null;
+function openDetail(cat, readonly){
+  const d = DB[cat];
+  if(!d){ toast('未找到该分类数据'); return; }
+  CUR = cat;
+  document.getElementById('dwTitle').textContent = readonly ? '媒资库媒资详情' : '编辑媒资库媒资';
+  let h = '<div class="dw-idcard">媒资ID：'+esc(d.id)+'</div>';
+  h += '<section class="panel"><div class="panel-hd"><h3>媒资信息</h3><div class="acts">'+
+    (readonly?'':'<button class="mini-btn" onclick="toast(\'打开本地化语言管理\')">管理本地化语言</button><button class="mini-btn" style="background:var(--blue);color:#fff;border-color:var(--blue)" onclick="saveDetail()">保 存</button>')+
+    '</div></div><div class="form-grid">';
+  h += formFields(d, readonly);
+  h += '</div></section>';
+  h += tagPanel(d);
+  h += assetPanel('媒资海报','poster',d.posters,readonly);
+  h += assetPanel('媒资剧照','still',{h:d.stills,v:[],s:[]},readonly);
+  if(d.logo) h += logoPanel(readonly);
+  document.getElementById('dwBody').innerHTML = h;
+  if(readonly) document.querySelectorAll('#dwBody input,#dwBody select,#dwBody textarea').forEach(el=>el.disabled = true);
+  document.getElementById('mask').classList.add('show');
+  document.getElementById('drawer').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('drawer').scrollTop = 0;
+}
+function closeDetail(){
+  document.getElementById('mask').classList.remove('show');
+  document.getElementById('drawer').classList.remove('show');
+  document.getElementById('detailPage').classList.remove('show');
+  document.getElementById('sceneMenu').style.display = 'none';
+  document.body.style.overflow = '';
+  CUR = null;
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDetail(); });
+
+function formFields(d, ro){
+  let h='';
+  h+=f('分类', selHtml(d.category,['Live','Movies','TV Series'],'',ro), true);
+  h+=f('标题', '<input class="ctrl" value="'+esc(d.title)+'">', true);
+  h+=f('别名', '<input class="ctrl" placeholder="多个别名以逗号分隔" value="'+esc(d.alias)+'">');
+  h+=f('IMDB ID','<input class="ctrl" placeholder="请输入IMDB ID" value="'+esc(d.imdbId)+'">');
+  h+=f('上映年份','<input class="ctrl" placeholder="请输入上映年份" value="'+esc(d.year)+'">');
+  h+=f('类型', tagsHtml(d.genres,true));
+  h+=f('自定义标签', d.customTags.length?tagsHtml(d.customTags):phSel('请选择自定义标签'));
+  h+=f('人工标签', d.humanTags.length?tagsHtml(d.humanTags):phSel('请选择人工标签'));
+  h+=f('语言', selHtml(d.language,[d.language],'',ro));
+  h+=f('音轨语言', tagsHtml(d.audio));
+  h+=f('生产国家', phSel('请选择生产国家',ro));
+  h+=f('可用国家', d.available.length>3 ? longCountries(d.available) : tagsHtml(d.available));
+  h+=f('推荐部署国家', phSel('请选择推荐部署国家',ro));
+  // 分众标签
+  let au='';
+  if(d.audience.length){ d.audience.forEach(a=>{
+    au+='<div class="aud-row"><div class="aud-land">'+selHtml(a[0],[a[0]],'',ro)+'</div>'+
+      '<div class="aud-tag">'+selHtml(a[1],[a[1]],'',ro)+'</div>'+
+      '<div class="del" title="删除">−</div></div>';
+  }); }
+  au+='<button class="dashed-btn" onclick="toast(\'添加国家标签\')">＋ 添加国家标签</button>';
+  h+=f('分众标签', au);
+  h+=f('违禁地区', phSel('请选择违禁地区',ro));
+  h+=f('清晰度', phSel('请选择清晰度',ro));
+  h+=f('简介', '<textarea class="tarea">'+esc(d.summary)+'</textarea>', true);
+  h+=f('IMDB评分','<input class="ctrl" placeholder="请输入IMDB评分" value="'+esc(d.rating)+'">');
+  h+=f('导演', d.director.length?tagsHtml(d.director):phSel('请选择导演',ro));
+  h+=f('演员', d.actors.length?tagsHtml(d.actors):phSel('请选择演员',ro));
+  h+=f('时长', '<input class="ctrl" placeholder="请输入时长" value="'+esc(d.duration)+'">');
+  h+=f('付费类型', d.payType?selHtml(d.payType,[d.payType],'',ro):phSel('请选择付费类型',ro));
+  h+=f('总集数', '<input class="ctrl" placeholder="请输入总集数" value="'+esc(d.total)+'">');
+  h+=f('已更新集数','<input class="ctrl" placeholder="请输入已更新集数" value="'+esc(d.updated)+'">');
+  h+=f('媒资状态', selHtml(d.status,[d.status],'green',ro), true);
+  h+=f('版权开始时间','<input class="ctrl" type="date" value="'+esc(d.cStart)+'">', true);
+  h+=f('版权结束时间','<input class="ctrl" type="date" value="'+esc(d.cEnd)+'">', true);
+  h+=f('媒资部署上线时间','<input class="ctrl" type="date" placeholder="请选择媒资部署上线时间">');
+  // 字幕
+  let sub='';
+  d.subs.forEach(s=>{
+    sub+='<div class="sub-row"><div>'+selHtml(s[0],[s[0]],'',ro)+'</div>'+
+      '<div><input class="ctrl" value="'+esc(s[1])+'"></div>'+
+      '<div class="mini-btn">↑ 上传字幕</div><div class="del">⊖</div></div>';
+  });
+  sub+='<button class="mini-btn add-sub" onclick="toast(\'添加字幕\')">添加字幕</button>';
+  h+=f('字幕', sub);
+  h+=f('播放链接','<input class="ctrl" value="'+esc(d.play)+'">');
+  h+=f('Overlay','<input class="ctrl" placeholder="请输入Overlay" value="'+esc(d.overlay)+'">');
+  h+=f('媒资层级', selHtml(d.level,[d.level],'gray',true));
+  h+=f('内部年龄分级 ⓘ', selHtml(d.innerAge,[d.innerAge],'purple',ro));
+  h+=f('入库年龄分级 ⓘ', selHtml(d.entryAge,[d.entryAge],'purple',ro));
+  h+=f('SSAI广告地址','<input class="ctrl" placeholder="请输入SSAI广告地址" value="'+esc(d.ssai)+'">');
+  h+=f('合作伙伴', tagsHtml(d.partners,true));
+  h+=f('使用TCL SSAI', d.tclSsai?selHtml(d.tclSsai,[d.tclSsai,'否'],'',ro):phSel('请选择',ro));
+  // 预告片
+  h+=f('预告片','<div class="inline" style="max-width:120px"><button class="mini-btn">↑ 上传</button></div><div class="or-line">或</div><input class="ctrl" placeholder="请上传预告片或输入播放地址">');
+  h+=f('支持画中画', phSel('请选择',ro));
+  h+=f('是否DRM', selHtml('否',['否','是'],'',ro));
+  h+=f('片头时间点', secInput(d.headTime));
+  h+=f('片尾时间点', secInput(d.tailTime));
+  if(d.adPoint) h+=f('广告点(vod)', phSel('请选择',ro));
+  h+=f('是否儿童内容', selHtml(d.kids,[d.kids,'是'],'',ro), true);
+  h+=f('媒资审核状态', selHtml(d.audit,[d.audit],'gray',true));
+  // 生效应用
+  const apps=['TCL Channel','LiveTV','TV+','MovieArk','MovieArk Launcher','Roku'];
+  let ap='<div class="app-line"><label><input type="checkbox" checked onchange="toggleApps(this)"> 全选</label></div>'+
+    '<div class="app-grid">'+apps.map(a=>'<label><input type="checkbox" checked class="app-cb"> '+a+'</label>').join('')+'</div>';
+  h+=f('生效应用', ap);
+  return h;
+}
+function secInput(v){
+  return '<div class="unit-wrap"><input class="ctrl int-sec" inputmode="numeric" placeholder="请输入正整数" value="'+esc(v)+'"><span class="unit">s</span></div>'+
+    '<div class="err-tip">请输入正整数（单位：s）</div>';
+}
+function longCountries(list){
+  return '<div style="border:1px solid var(--blue);border-radius:4px;padding:7px 8px;display:flex;flex-wrap:wrap;gap:4px;background:#fff">'+
+    list.map(c=>'<span class="tag">'+esc(c)+'<span class="x">×</span></span>').join('')+'</div>';
+}
+function toggleApps(src){
+  document.querySelectorAll('.app-cb').forEach(cb=>cb.checked = src.checked);
+}
+// 片头/片尾时间点：输入时实时校验正整数（允许清空，0 与前导 0 视为非法）
+document.addEventListener('input', function(e){
+  const el = e.target;
+  if(!el.classList || !el.classList.contains('int-sec')) return;
+  const v = el.value.trim();
+  const ok = v === '' || /^[1-9]\d*$/.test(v);
+  el.classList.toggle('invalid', !ok);
+  const fc = el.closest('.fc');
+  const tip = fc && fc.querySelector('.err-tip');
+  if(tip) tip.style.display = ok ? 'none' : 'block';
+});
+function saveDetail(){
+  if(document.querySelectorAll('#dwBody .int-sec.invalid').length){
+    toast('片头/片尾时间点需为正整数（单位：s）');
+    return;
+  }
+  toast('保存成功');
+}
+
+/* ============ 标签树 / 空状态 ============ */
+function tagPanel(d){
+  let body='';
+  if(d.tagTree){
+    body='<div class="tag-tree">'+d.tagTree.map((n,i)=>treeRow(n,0,i)).join('')+'</div>';
+  }else{
+    body='<div class="empty-box"><svg width="42" height="42" viewBox="0 0 48 48" fill="none"><path d="M8 18h32v22H8z" stroke="#d5d9df" stroke-width="2"/><path d="M8 18l5-9h22l5 9" stroke="#d5d9df" stroke-width="2"/><rect x="19" y="25" width="10" height="8" rx="1" stroke="#d5d9df" stroke-width="2"/></svg>暂无媒资标签</div>';
+  }
+  return '<section class="panel"><div class="panel-hd"><h3>媒资标签</h3><div class="acts"><button class="mini-btn" onclick="toast(\'编辑标准标签\')">✎ 编辑标准标签</button></div></div>'+body+'</section>';
+}
+function treeRow(n, depth, key){
+  const pad = depth*22;
+  const icon = n.k==='folder' ? '<span class="folder">▢</span>' : '<span class="doc">▤</span>';
+  let s='<div class="tree-row" style="padding-left:'+pad+'px"><span class="branch">'+(n.k==='folder'?'⊟':'·')+'</span>'+icon+'<span>'+esc(n.t)+'</span>'+
+    (n.en?'<span class="en-badge">启用</span>':'')+(n.k==='leaf'?'<span class="en">'+esc(n.t.split('/ ').pop())+'</span>':'')+'</div>';
+  (n.ch||[]).forEach((c,i)=> s+=treeRow(c,depth+1,key+'-'+i));
+  return s;
+}
+
+/* ============ 海报 / 剧照 / Logo ============ */
+function assetPanel(title, kind, data, ro){
+  const titleCn = kind==='poster'?'海报':'剧照';
+  let body='<div class="panel-body">'+legend(kind);
+  const groups=[['模版'+titleCn,'16:9',data.h]];
+  if(kind==='poster') groups.push(['竖版'+titleCn,'2:3',data.v],['正方形'+titleCn,'1:1',data.s]);
+  groups.forEach((g,gi)=>{
+    body+='<div class="sub-title">'+g[0]+'</div><div class="up-line"><button class="mini-btn">↑ 上传</button><span class="ratio">比例 '+g[1]+'</span></div>';
+    if(g[2].length){
+      body+='<div class="asset-grid">'+g[2].map((a,ai)=>assetCard(a,kind,gi,ai)).join('')+'</div>';
+    }else{
+      body+='<div class="empty-asset"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><rect x="6" y="13" width="36" height="25" rx="3" stroke="#d5d9df" stroke-width="2"/><path d="M6 20h36M18 13l3-5h6l3 5" stroke="#d5d9df" stroke-width="2"/></svg>暂无'+titleCn+'</div>';
+    }
+  });
+  body+='</div>';
+  return '<section class="panel"><div class="panel-hd"><h3>'+title+'</h3></div>'+body+'</section>';
+}
+function assetCard(a,kind,gi,ai){
+  const dots = a.scenes.map(s=>{
+    const found=(SCENES[kind]||[]).find(x=>x[0]===s);
+    return found?'<i class="dot" style="background:'+found[1]+'" title="'+esc(s)+'"></i>':'';
+  }).join('');
+  return '<div class="asset"><div class="thumb" style="background:'+ART[a.art]+'"><span class="lbl">'+esc(ART_LABEL[a.art])+'</span><span class="del">×</span></div>'+
+    '<div class="asset-info"><div><span class="k">体积:</span>'+esc(a.size)+'</div>'+
+    '<div><span class="k">尺寸:</span>'+esc(a.dim)+'</div>'+
+    '<div><span class="k">比例:</span><span class="'+(a.ok?'':'warn')+'">'+esc(a.ratio)+'</span></div>'+
+    '<span class="scene-link" data-kind="'+kind+'" data-g="'+gi+'" data-i="'+ai+'">场景设置<span class="dots">'+dots+'</span> ▾</span>'+
+    '</div></div>';
+}
+function logoPanel(ro){
+  let body='<div class="panel-body"><div class="legend"><span class="legend-label">使用场景：</span>'+SCENES.logo.map(s=>'<span><i class="dot" style="background:'+s[1]+'"></i>'+s[0]+'</span>').join('')+'</div>';
+  [['模版Logo','16:9'],['竖版Logo','2:3'],['方形Logo','1:1']].forEach(g=>{
+    body+='<div class="sub-title">'+g[0]+'</div><div class="up-line"><button class="mini-btn">↑ 上传</button><span class="ratio">比例 '+g[1]+'</span></div>'+
+      '<div class="empty-asset"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M10 8h28l6 8v24H4V16z" stroke="#f3cf9a" stroke-width="2"/><circle cx="16" cy="21" r="2.5" fill="#f3cf9a"/></svg>暂无Logo</div>';
+  });
+  body+='</div>';
+  return '<section class="panel"><div class="panel-hd"><h3>LiveTV Logo</h3></div>'+body+'</section>';
+}
+
+/* ============ 场景设置浮层 ============ */
+document.addEventListener('click', function(e){
+  const link = e.target.closest('.scene-link');
+  const menu = document.getElementById('sceneMenu');
+  if(link){
+    e.stopPropagation();
+    const kind = link.dataset.kind, gi=+link.dataset.g, ai=+link.dataset.i;
+    const d = DB[CUR];
+    const list = kind==='poster'?d.posters[['h','v','s'][gi]] : d.stills;
+    const item = list[ai];
+    menu.innerHTML = SCENES[kind].map(s=>'<label><input type="checkbox" data-scene="'+esc(s[0])+'" '+ (item.scenes.includes(s[0])?'checked':'') +'>'+esc(s[0])+'</label>').join('');
+    menu.querySelectorAll('input').forEach(cb=>cb.addEventListener('change',function(){
+      const v=this.dataset.scene;
+      if(this.checked){ if(!item.scenes.includes(v)) item.scenes.push(v); }
+      else item.scenes = item.scenes.filter(x=>x!==v);
+      const dots = link.querySelector('.dots');
+      dots.innerHTML = item.scenes.map(s=>{const f=SCENES[kind].find(x=>x[0]===s);return f?'<i class="dot" style="background:'+f[1]+'"></i>':'';}).join('');
+    }));
+    const r=link.getBoundingClientRect();
+    menu.style.left=Math.min(r.left,window.innerWidth-150)+'px';
+    menu.style.top=(r.bottom+5)+'px';
+    menu.style.display='block';
+    return;
+  }
+  if(!e.target.closest('#sceneMenu')) menu.style.display='none';
+});
+/* ============ 详情页渲染 ============ */
+const COPY_ICON='<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1.2" stroke="currentColor"/><path d="M10.5 5.5V3.2a1.2 1.2 0 0 0-1.2-1.2H3.2A1.2 1.2 0 0 0 2 3.2v6.1a1.2 1.2 0 0 0 1.2 1.2h2.3" stroke="currentColor"/></svg>';
+function dv(k,v,o){
+  o=o||{};
+  const raw=(v===''||v==null)?'-':String(v);
+  const shown=o.html?raw:esc(raw);
+  let inner=o.blue?'<span class="v blue">'+shown+'</span>'
+    :'<span class="v'+(o.clip?' clip':'')+'"'+(o.html?'':' title="'+esc(raw)+'"')+'>'+shown+'</span>';
+  if(o.copy) inner+='<span class="cp" title="复制">'+COPY_ICON+'</span>';
+  return '<div class="dv"><span class="k">'+esc(k)+'</span>'+inner+'</div>';
+}
+function dpPanel(title,body,copy){
+  return '<section class="dpanel"><div class="dpanel-hd"><span>'+esc(title)+'</span>'+(copy?'<span class="cp">'+COPY_ICON+'</span>':'')+'</div><div class="dpanel-bd">'+body+'</div></section>';
+}
+function detailGrid(cols){
+  const max=Math.max.apply(null,cols.map(c=>c.length));
+  let out='';
+  for(let i=0;i<max;i++) cols.forEach(c=>{ out+=c[i]?dv(c[i][0],c[i][1],c[i][2]):'<div></div>'; });
+  return '<div class="dv-grid">'+out+'</div>';
+}
+function shortLang(s){ return (s||'').split(' / ')[0]||'-'; }
+function ageShort(s){ return (s||'').split(/[\s\u3010(]/)[0]||'-'; }
+function countriesText(d){
+  if(!d.available.length) return '-';
+  const n=d.available.map(c=>c.split(' / ')[0]);
+  return n.length>3?n.slice(0,6).join('、')+'...':n.join('、');
+}
+function actorsText(d){
+  return d.actors.length?d.actors.map(a=>'<span class="dv-links">'+esc(a)+'</span>').join(' | '):'-';
+}
+function subsText(d){
+  if(!d.subs.length) return '-';
+  const map={Filipino:'菲律宾语 (Filipino)',Español:'西班牙语 (Español)'};
+  return d.subs.map(s=>'<span class="dv-links">'+esc(map[s[0]]||s[0])+'</span>').join('、');
+}
+function audienceText(d){
+  if(!d.audience.length) return '-';
+  return '【'+d.audience.map(a=>a[0].split(' / ')[0]+':'+a[1]).join('，')+'】';
+}
+function detailCols(d,x){
+  const L=[
+    ['标题',d.title],['IMDB ID',d.imdbId],['类型',d.genres.join(',')],
+    ['带广告视频地址',x.adPlay,{clip:1,copy:1}],['可用国家',countriesText(d),{clip:1}],
+    ['违禁地区','-'],['导演',d.director.join(',')],['时长',d.duration],
+    ['媒资入库时间',x.storeTime],['资源方更新时间',x.resourceTime],
+    ['版权结束时间',d.cEnd+' 00:00:00'],['内部年龄分级 ⓘ',ageShort(d.innerAge)],
+    ['媒资层级',d.level],['媒资状态',d.status],
+    ['字幕',subsText(d),{html:1}],['预告片','-'],['是否儿童内容',d.kids]
+  ];
+  const M=[
+    ['别名','-'],['Overlay',d.overlay,{clip:1,copy:1}],['人工标签','-'],
+    ['语言',shortLang(d.language)],['推荐部署国家','-'],['上映年份',d.year],
+    ['演员',actorsText(d),{html:1}],['所属剧集',x.series,{blue:!!x.series}],
+    ['最近更新时间',x.lastUpdate],['付费类型',d.payType],['媒资部署上线时间','-'],
+    ['入库年龄分级 ⓘ',ageShort(d.entryAge)],['已更新集数',d.updated],
+    ['部署状态',x.deployStatus,{clip:1,copy:1}],['合作伙伴',d.partners.join(',')],
+    ['支持画中画','-'],['生效应用','TCL Channel, LiveTV, TV+、MovieArk, MovieArk ...',{clip:1}]
+  ];
+  const R=[
+    ['视频地址',d.play,{clip:1,copy:1}],['分类',d.category],['子类型','-'],
+    ['音轨语言',shortLang(d.audio[0])],['分众标签',audienceText(d),{clip:1}],['简介',d.summary,{clip:1}],
+    ['清晰度','-'],['IMDB评分',d.rating],['人工更新时间',x.manualUpdate],
+    ['版权开始时间',d.cStart+' 00:00:00'],['总集数',d.total],['年龄分级来源',x.gradeSource],
+    ['SSAI广告地址',d.ssai,{clip:1,copy:1}],['部署国家',x.deployCountry,{clip:1}],
+    ['使用TCL SSAI',d.tclSsai],['是否DRM','否'],
+    ['片头时间点',d.headTime+' s'],['片尾时间点',d.tailTime+' s']
+  ];
+  if(d.adPoint) R.push(['广告点(vod)','-']);
+  return [L,M,R];
+}
+function detailTagBody(d){
+  if(d.tagTree) return '<div class="tag-tree">'+d.tagTree.map((n,i)=>treeRow(n,0,i)).join('')+'</div>';
+  return '<div class="empty-box"><svg width="42" height="42" viewBox="0 0 48 48" fill="none"><path d="M8 18h32v22H8z" stroke="#d5d9df" stroke-width="2"/><path d="M8 18l5-9h22l5 9" stroke="#d5d9df" stroke-width="2"/><rect x="19" y="25" width="10" height="8" rx="1" stroke="#d5d9df" stroke-width="2"/></svg>暂无媒资标签</div>';
+}
+function detailLocal(x){
+  const rows=[['本地化字幕',x.local.sub],['本地化标题',x.local.title],['本地化海报',x.local.poster],['本地化简介',x.local.desc]];
+  return '<div class="dv-grid" style="grid-template-columns:1fr">'+rows.map(r=>dv(r[0],r[1],{blue:r[1]!=='无'})).join('')+'</div>';
+}
+function detailAudit(a){
+  return detailGrid([
+    [['媒资审核状态',a.status],['审核结果',a.result]],
+    [['分发建议',a.suggest],['审核标签',a.tags]],
+    [['机审风险原因',a.reason,{clip:1}],['审核备注',a.note,{clip:1}]]
+  ]);
+}
+function detailAssetCard(a,kind){
+  const dots=a.scenes.map(s=>{const f=(SCENES[kind]||[]).find(x=>x[0]===s);return f?'<i class="dot" style="background:'+f[1]+'"></i>':'';}).join('');
+  return '<div class="asset"><div class="thumb" style="background:'+ART[a.art]+'"><span class="lbl">'+esc(ART_LABEL[a.art])+'</span></div>'+
+    '<div class="asset-info"><div><span class="k">体积:</span>'+esc(a.size)+'</div><div><span class="k">尺寸:</span>'+esc(a.dim)+'</div>'+
+    '<div><span class="k">比例:</span><span class="'+(a.ok?'':'warn')+'">'+esc(a.ratio)+'</span></div><div class="dots">'+dots+'</div></div></div>';
+}
+function emptyAssetText(txt,logo){
+  const svg=logo?'<svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M10 8h28l6 8v24H4V16z" stroke="#f3cf9a" stroke-width="2"/><circle cx="16" cy="21" r="2.5" fill="#f3cf9a"/></svg>'
+    :'<svg width="38" height="38" viewBox="0 0 48 48" fill="none"><rect x="6" y="13" width="36" height="25" rx="3" stroke="#d5d9df" stroke-width="2"/><path d="M6 20h36M18 13l3-5h6l3 5" stroke="#d5d9df" stroke-width="2"/></svg>';
+  return '<div class="empty-asset">'+svg+txt+'</div>';
+}
+function detailAssets(kind,data){
+  const titleCn=kind==='poster'?'海报':'剧照';
+  let h='<div class="panel-body">'+legend(kind);
+  const groups=[['模版'+titleCn,'16:9',data.h]];
+  if(kind==='poster') groups.push(['竖版'+titleCn,'2:3',data.v],['正方形'+titleCn,'1:1',data.s]);
+  groups.forEach(g=>{
+    h+='<div class="sub-title">'+esc(g[0])+'</div>';
+    h+=g[2].length?'<div class="asset-grid">'+g[2].map(a=>detailAssetCard(a,kind)).join('')+'</div>':emptyAssetText('暂无'+titleCn);
+  });
+  return h+'</div>';
+}
+function detailLogo(){
+  let h='<div class="panel-body"><div class="legend"><span class="legend-label">使用场景：</span>'+SCENES.logo.map(s=>'<span><i class="dot" style="background:'+s[1]+'"></i>'+s[0]+'</span>').join('')+'</div>';
+  [['模版Logo','16:9'],['竖版Logo','2:3'],['方形Logo','1:1']].forEach(g=>{
+    h+='<div class="sub-title">'+g[0]+'</div>'+emptyAssetText('暂无Logo',true);
+  });
+  return h+'</div>';
+}
+function openDetailPage(cat){
+  const d=DB[cat], x=DETAIL_EXTRA[cat];
+  if(!d){ toast('未找到该分类数据'); return; }
+  CUR=cat;
+  let h='';
+  h+=dpPanel('媒资信息',detailGrid([[['媒资ID',d.id]],[['内容商','A2 Filmes']],[['播放形式','URL']]]));
+  h+=dpPanel('媒资详情',detailGrid(detailCols(d,x)),true);
+  h+=dpPanel('媒资标签',detailTagBody(d));
+  h+=dpPanel('本地化信息',detailLocal(x));
+  h+=dpPanel('审核详情',detailAudit(x.audit),true);
+  h+=dpPanel('媒资海报',detailAssets('poster',d.posters));
+  h+=dpPanel('媒资剧照',detailAssets('still',{h:x.stills||d.stills,v:[],s:[]}));
+  if(d.logo) h+=dpPanel('LiveTV Logo',detailLogo());
+  document.getElementById('dpBody').innerHTML=h;
+  document.getElementById('drawer').classList.remove('show');
+  document.getElementById('mask').classList.add('show');
+  document.getElementById('detailPage').classList.add('show');
+  document.body.style.overflow='hidden';
+  document.getElementById('detailPage').scrollTop=0;
+}
+window.addEventListener('scroll',()=>document.getElementById('sceneMenu').style.display='none',true);
+</script>
+</body>
+</html>
