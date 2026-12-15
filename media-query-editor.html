@@ -20,20 +20,24 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
 ::-webkit-scrollbar-track{background:transparent}
 
 /* ---------- 左侧导航 ---------- */
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:180px;background:var(--sidebar);color:#c3cede;overflow-y:auto;z-index:10}
-.logo{height:56px;display:flex;align-items:center;gap:9px;padding:0 15px;color:#fff;font-weight:600;font-size:15px;border-bottom:1px solid rgba(255,255,255,.07);letter-spacing:.5px}
-.logo svg{flex:none}
-.nav{padding:8px 0 24px}
-.nav-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 14px;font-size:12.5px;cursor:pointer;user-select:none}
-.nav-item:hover{background:rgba(255,255,255,.06)}
-.nav-item .ic{opacity:.75;flex:none}
-.nav-item .arrow{font-size:10px;opacity:.6}
-.nav-item.active{background:var(--blue);color:#fff}
-.nav-sub .nav-item{padding-left:36px;font-size:12px}
-.nav-sub .nav-item.active{background:var(--blue);color:#fff}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:210px;background:#0b1a2c;color:#c4cede;overflow-y:auto;z-index:10}
+.logo{height:82px;display:flex;align-items:center;gap:11px;padding:0 18px;color:#fff;font-weight:700;font-size:18px;letter-spacing:1px}
+.logo svg{width:27px;height:27px;flex:none}
+.nav{padding:4px 0 0}
+.nav-item{display:flex;align-items:center;gap:11px;padding:11px 18px;font-size:13px;cursor:pointer;user-select:none;min-height:42px}
+.nav-item .txt{flex:1;min-width:0}
+.nav-item .ic{width:16px;height:16px;flex:none;opacity:.8;display:inline-flex}
+.nav-item .ic svg{width:100%;height:100%}
+.nav-item .arrow{width:10px;height:10px;flex:none;opacity:.6;display:inline-flex}
+.nav-item:hover{background:rgba(255,255,255,.05)}
+.nav-item.active{background:#1677ff;color:#fff;font-weight:500}
+.nav-sub{background:#091524;padding:4px 0}
+.nav-sub .nav-item{padding-left:44px;font-size:12.5px;min-height:41px}
+.nav-sub .nav-item .ic{width:15px;height:15px}
+.side-foot{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:9px;line-height:1.6;color:rgba(255,255,255,.2);padding:0 14px;letter-spacing:.2px}
 
 /* ---------- 主区域 ---------- */
-.main{margin-left:180px;min-height:100vh}
+.main{margin-left:210px;min-height:100vh}
 .topbar{height:56px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--border)}
 .crumb{font-size:12.5px;color:var(--text3)}
 .crumb b{color:var(--text2);font-weight:400}
@@ -215,27 +219,11 @@ input[type=checkbox]{accent-color:var(--blue);width:14px;height:14px;cursor:poin
 <!-- 侧边栏 -->
 <aside class="sidebar">
   <div class="logo">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M2 18L8 6l4 8 3-5 7 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21 8.5 8l3.5 6L16.5 5 24 21"/></svg>
     海外媒资
   </div>
-  <nav class="nav">
-    <div class="nav-item"><span class="ic">◫</span><span>Dashboard</span></div>
-    <div class="nav-item"><span class="ic">☆</span><span>推荐管理</span><span class="arrow">▾</span></div>
-    <div class="nav-item"><span class="ic">▤</span><span>媒资管理</span><span class="arrow">▴</span></div>
-    <div class="nav-sub">
-      <div class="nav-item"><span>◈</span><span>媒质库</span></div>
-      <div class="nav-item"><span>▧</span><span>媒资库</span></div>
-      <div class="nav-item active"><span>⌕</span><span>媒资查询</span></div>
-      <div class="nav-item"><span>▦</span><span>字典管理</span></div>
-      <div class="nav-item"><span>▣</span><span>制播管理</span></div>
-      <div class="nav-item"><span>◫</span><span>本地化管理</span></div>
-    </div>
-    <div class="nav-item"><span class="ic">⌗</span><span>标签管理</span><span class="arrow">▾</span></div>
-    <div class="nav-item"><span class="ic">◎</span><span>算法推荐管理</span><span class="arrow">▾</span></div>
-    <div class="nav-item"><span class="ic">▥</span><span>数据管理</span><span class="arrow">▾</span></div>
-    <div class="nav-item"><span class="ic">≡</span><span>Feed管理</span><span class="arrow">▾</span></div>
-    <div class="nav-item"><span class="ic">⌕</span><span>搜索管理</span></div>
-  </nav>
+  <nav class="nav" id="sideNav"></nav>
+  <div class="side-foot">© 2025 Guangdong Transfer Information<br>Technology Co., Ltd.</div>
 </aside>
 
 <!-- 主内容 -->
@@ -314,6 +302,49 @@ input[type=checkbox]{accent-color:var(--blue);width:14px;height:14px;cursor:poin
 <div class="toast" id="toast">保存成功</div>
 
 <script>
+/* ============ 左侧导航 ============ */
+const SV=p=>'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const ARROW_D='<svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.3 5 5l4-3.7"/></svg>';
+const ARROW_U='<svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4.7 5 1l4 3.7"/></svg>';
+const ICONS={
+  dashboard:SV('<path d="M10 2.6a7.4 7.4 0 1 0 0 14.8c.9 0 1.5-.7 1.5-1.5 0-.5-.2-.8-.2-1.2 0-.6.5-1.1 1.1-1.1h1.2A3.1 3.1 0 0 0 17 10.2 7.5 7.5 0 0 0 10 2.6Z"/><circle cx="6.4" cy="9" r=".8" fill="currentColor" stroke="none"/><circle cx="9" cy="6" r=".8" fill="currentColor" stroke="none"/><circle cx="12.6" cy="6.6" r=".8" fill="currentColor" stroke="none"/>'),
+  like:SV('<path d="M6 9v7.5H3.8a1 1 0 0 1-1-1v-5.5a1 1 0 0 1 1-1H6Z"/><path d="M6 9 9.2 3.4c.3-.6 1-.8 1.5-.5.8.4 1.1 1.2.9 2L11 8h4.3c1.1 0 1.9 1 1.7 2l-1.2 5.2c-.2.8-.9 1.3-1.7 1.3H6"/>'),
+  camera:SV('<rect x="2.4" y="5.4" width="10.2" height="9.2" rx="1.5"/><path d="m12.6 9 4-2.6v7.2l-4-2.6"/>'),
+  actor:SV('<circle cx="10" cy="6.8" r="2.7"/><path d="M4.6 17c.2-3 2.5-4.9 5.4-4.9s5.2 1.9 5.4 4.9"/>'),
+  media:SV('<rect x="2.6" y="4" width="14.8" height="12" rx="2"/><path d="m8.4 7.4 4.2 2.6-4.2 2.6z"/>'),
+  search:SV('<circle cx="8.6" cy="8.6" r="5.4"/><path d="m12.6 12.6 4.2 4.2"/>'),
+  subtitle:SV('<rect x="2.5" y="4.5" width="15" height="11" rx="1.5"/><path d="M5.5 8h4.5M5.5 12h9M12 8h2.5"/>'),
+  image:SV('<rect x="2.5" y="3.6" width="15" height="12.8" rx="1.6"/><circle cx="7" cy="8" r="1.2"/><path d="m3 14 4.4-3.8 3.4 2.9 3-2.5 3.6 3.4"/>'),
+  local:SV('<rect x="2.5" y="4" width="15" height="12" rx="1.6"/><path d="M6.5 4v12M13.5 4v12"/>'),
+  tag:SV('<path d="M3 3h6l8 8-6 6-8-8V3Z"/><circle cx="6.6" cy="6.6" r="1"/>'),
+  algo:SV('<rect x="3" y="3" width="14" height="14" rx="2"/><path d="M6.5 7h7M6.5 10h7M6.5 13h4"/>'),
+  data:SV('<path d="M3 17h14"/><rect x="4.5" y="10" width="2.6" height="7"/><rect x="8.6" y="6" width="2.6" height="11"/><rect x="12.7" y="8" width="2.6" height="9"/>'),
+  feed:SV('<rect x="7.4" y="2.6" width="5.2" height="4" rx="1"/><rect x="2" y="13.4" width="5.2" height="4" rx="1"/><rect x="12.8" y="13.4" width="5.2" height="4" rx="1"/><path d="M10 6.6v3.8M4.6 13.4V10.4h10.8v3"/>'),
+  doc:SV('<path d="M4 2.6h8l4 4v10.8H4z"/><path d="M12 2.6v4h4"/><circle cx="8.8" cy="11.2" r="2.1"/><path d="m10.4 12.8 2.2 2.2"/>')
+};
+const MENU=[
+  {ic:'dashboard',t:'Dashboard'},
+  {ic:'like',t:'推荐管理',ar:1},
+  {ic:'camera',t:'媒资管理',ar:2,ch:[
+    {ic:'actor',t:'演员库'},
+    {ic:'media',t:'媒资库'},
+    {ic:'search',t:'媒资查询',on:1},
+    {ic:'subtitle',t:'字幕管理'},
+    {ic:'image',t:'制图管理'},
+    {ic:'local',t:'本地化管理',ar:1}
+  ]},
+  {ic:'tag',t:'标签管理',ar:1},
+  {ic:'algo',t:'算法推荐管理',ar:1},
+  {ic:'data',t:'数据管理',ar:1},
+  {ic:'feed',t:'Feed管理',ar:1},
+  {ic:'doc',t:'搜索管理'}
+];
+function sideItem(m){
+  return '<div class="nav-item'+(m.on?' active':'')+'"><span class="ic">'+ICONS[m.ic]+'</span><span class="txt">'+m.t+'</span>'+
+    (m.ar===1?'<span class="arrow">'+ARROW_D+'</span>':m.ar===2?'<span class="arrow">'+ARROW_U+'</span>':'')+'</div>';
+}
+document.getElementById('sideNav').innerHTML=MENU.map(m=>sideItem(m)+(m.ch?'<div class="nav-sub">'+m.ch.map(sideItem).join('')+'</div>':'')).join('');
+
 /* ============ 工具 ============ */
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const uniq = a => [...new Set(a)];
